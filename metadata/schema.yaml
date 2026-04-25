@@ -1,0 +1,119 @@
+database: text2sql
+schemas:
+  biz:
+    description: 业务数据，支撑经营分析
+    tables:
+      categories:
+        description: 商品分类，支持父子层级
+        columns:
+          category_id: { type: uuid, pk: true }
+          name: { type: varchar, description: 分类名称 }
+          parent_id: { type: uuid, fk: biz.categories.category_id, nullable: true }
+          created_at: { type: timestamptz }
+      products:
+        description: 商品主表
+        columns:
+          product_id: { type: uuid, pk: true }
+          name: { type: varchar }
+          category_id: { type: uuid, fk: biz.categories.category_id }
+          price: { type: numeric }
+          stock: { type: integer }
+          created_at: { type: timestamptz }
+      campaigns:
+        description: 营销活动
+        columns:
+          campaign_id: { type: uuid, pk: true }
+          name: { type: varchar }
+          type: { type: varchar, enum: [discount, flash_sale, coupon] }
+          started_at: { type: timestamptz, nullable: true }
+          ended_at: { type: timestamptz, nullable: true }
+          created_at: { type: timestamptz }
+      users:
+        description: 用户画像与来源信息
+        columns:
+          user_id: { type: uuid, pk: true }
+          username: { type: varchar }
+          email: { type: varchar }
+          gender: { type: varchar, enum: [male, female, unknown] }
+          age_group: { type: varchar, example: "25-34" }
+          province: { type: varchar, nullable: true }
+          city: { type: varchar, nullable: true }
+          city_tier: { type: smallint, description: "1=一线 2=新一线 3=二线 4=其他" }
+          channel: { type: varchar, enum: [organic, paid_ad, referral] }
+          registered_at: { type: timestamptz }
+      orders:
+        description: 订单主表
+        columns:
+          order_id: { type: uuid, pk: true }
+          user_id: { type: uuid, fk: biz.users.user_id }
+          order_status: { type: varchar, enum: [pending, paid, shipped, completed, cancelled] }
+          total_amount: { type: numeric, description: 下单总金额 }
+          paid_amount: { type: numeric, description: 实付金额，用于 GMV 统计 }
+          discount_amount: { type: numeric, description: 优惠金额 }
+          payment_method: { type: varchar, enum: [alipay, wechat, card] }
+          province: { type: varchar, nullable: true }
+          city: { type: varchar, nullable: true }
+          city_tier: { type: smallint }
+          created_at: { type: timestamptz }
+          paid_at: { type: timestamptz, nullable: true }
+          completed_at: { type: timestamptz, nullable: true }
+          updated_at: { type: timestamptz }
+      order_items:
+        description: 订单明细
+        columns:
+          item_id: { type: uuid, pk: true }
+          order_id: { type: uuid, fk: biz.orders.order_id }
+          product_id: { type: uuid, fk: biz.products.product_id }
+          quantity: { type: integer }
+          unit_price: { type: numeric }
+      refunds:
+        description: 退款记录
+        columns:
+          refund_id: { type: uuid, pk: true }
+          order_id: { type: uuid, fk: biz.orders.order_id }
+          amount: { type: numeric }
+          reason: { type: text, nullable: true }
+          refund_status: { type: varchar, enum: [pending, approved, rejected, completed] }
+          created_at: { type: timestamptz }
+          completed_at: { type: timestamptz, nullable: true }
+      order_campaigns:
+        description: 订单与活动的多对多关系
+        columns:
+          order_id: { type: uuid, fk: biz.orders.order_id }
+          campaign_id: { type: uuid, fk: biz.campaigns.campaign_id }
+  system:
+    description: 会话与消息
+    tables:
+      sessions:
+        columns:
+          session_id: { type: uuid, pk: true }
+          title: { type: varchar, nullable: true }
+          created_at: { type: timestamptz }
+          updated_at: { type: timestamptz }
+      messages:
+        columns:
+          message_id: { type: uuid, pk: true }
+          session_id: { type: uuid, fk: system.sessions.session_id }
+          role: { type: varchar, enum: [user, assistant, system] }
+          content: { type: text }
+          trace_id: { type: uuid, nullable: true }
+          created_at: { type: timestamptz }
+  trace:
+    description: Agent 执行轨迹与审计
+    tables:
+      trace_records:
+        columns:
+          trace_id: { type: uuid, pk: true }
+          session_id: { type: uuid, fk: system.sessions.session_id }
+          message_id: { type: uuid, fk: system.messages.message_id, nullable: true }
+          steps: { type: jsonb, description: 工具调用链 }
+          final_sql: { type: text, nullable: true }
+          result_json: { type: jsonb, nullable: true }
+          chart_json: { type: jsonb, nullable: true }
+          report_md: { type: text, nullable: true }
+          llm_tokens: { type: integer, nullable: true }
+          duration_ms: { type: integer, nullable: true }
+          status: { type: varchar, enum: [running, success, error] }
+          error_msg: { type: text, nullable: true }
+          created_at: { type: timestamptz }
+          finished_at: { type: timestamptz, nullable: true }

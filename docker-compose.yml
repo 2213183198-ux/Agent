@@ -1,0 +1,58 @@
+# First run:
+#   docker compose build
+#   docker compose up
+#
+# Daily run:
+#   docker compose up
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: text2sql_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-dbuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dbpass}
+      POSTGRES_DB: ${DB_NAME:-text2sql}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init_biz.sql:/docker-entrypoint-initdb.d/01_init_biz.sql:ro
+      - ./db/init_system.sql:/docker-entrypoint-initdb.d/02_init_system.sql:ro
+      - ./db/init_trace.sql:/docker-entrypoint-initdb.d/03_init_trace.sql:ro
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-dbuser} -d ${DB_NAME:-text2sql}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: text2sql_backend
+    env_file:
+      - .env
+    environment:
+      DB_URL: postgresql+asyncpg://${DB_USER:-dbuser}:${DB_PASSWORD:-dbpass}@db:5432/${DB_NAME:-text2sql}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-text2sql_sandbox:latest}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./metadata:/app/metadata:ro
+      - ./db:/app/db:ro
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: text2sql_frontend
+    ports:
+      - "${FRONTEND_PORT:-4173}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

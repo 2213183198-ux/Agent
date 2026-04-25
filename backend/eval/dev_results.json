@@ -1,0 +1,1108 @@
+{
+  "summaries": [
+    {
+      "dataset": "dev_set.jsonl",
+      "total_cases": 12,
+      "passed_cases": 11,
+      "pass_rate": 0.9167,
+      "status_accuracy": 1.0,
+      "table_hit_rate": 0.9167,
+      "result_accuracy": 1.0,
+      "chart_hit_rate": 1.0,
+      "avg_duration_ms": 2054.33,
+      "avg_llm_tokens": 0
+    }
+  ],
+  "results": {
+    "dev_set.jsonl": [
+      {
+        "id": "dev_refund_rate_trend_cn",
+        "question": "最近8周退款率趋势如何",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2500,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "refunds",
+          "orders"
+        ],
+        "actual_chart_type": "line",
+        "actual_sql": "\nWITH paid_orders AS (\n    SELECT\n        date_trunc('week', COALESCE(paid_at, created_at)) AS week_start,\n        SUM(COALESCE(paid_amount, 0)) AS paid_gmv\n    FROM biz.orders\n    WHERE order_status IN ('paid', 'shipped', 'completed')\n    GROUP BY 1\n),\nrefund_orders AS (\n    SELECT\n        date_trunc('week', COALESCE(completed_at, created_at)) AS week_start,\n        SUM(amount) AS refund_amount\n    FROM biz.refunds\n    WHERE refund_status IN ('approved', 'completed')\n    GROUP BY 1\n)\nSELECT\n    p.week_start,\n    p.paid_gmv,\n    COALESCE(r.refund_amount, 0) AS refund_amount,\n    CASE\n        WHEN p.paid_gmv = 0 THEN 0\n        ELSE ROUND(COALESCE(r.refund_amount, 0) / p.paid_gmv, 4)\n    END AS refund_rate\nFROM paid_orders AS p\nLEFT JOIN refund_orders AS r ON r.week_start = p.week_start\nORDER BY p.week_start DESC\nLIMIT 8\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "refund_rate": 0.0219
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "refund_rate": 0.0129
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "refund_rate": 0.0231
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "refund_rate": 0.0244
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "refund_rate": 0.011
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "refund_rate": 0.0028
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "refund_rate": 0.0247
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "refund_rate": 0.0039
+          }
+        ],
+        "actual_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "refund_rate": 0.0219
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "refund_rate": 0.0129
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "refund_rate": 0.0231
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "refund_rate": 0.0244
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "refund_rate": 0.011
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "refund_rate": 0.0028
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "refund_rate": 0.0247
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "refund_rate": 0.0039
+          }
+        ]
+      },
+      {
+        "id": "dev_refund_rate_trend_en",
+        "question": "What is the refund rate trend over the last 8 weeks?",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2000,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "refunds",
+          "orders"
+        ],
+        "actual_chart_type": "line",
+        "actual_sql": "\nWITH paid_orders AS (\n    SELECT\n        date_trunc('week', COALESCE(paid_at, created_at)) AS week_start,\n        SUM(COALESCE(paid_amount, 0)) AS paid_gmv\n    FROM biz.orders\n    WHERE order_status IN ('paid', 'shipped', 'completed')\n    GROUP BY 1\n),\nrefund_orders AS (\n    SELECT\n        date_trunc('week', COALESCE(completed_at, created_at)) AS week_start,\n        SUM(amount) AS refund_amount\n    FROM biz.refunds\n    WHERE refund_status IN ('approved', 'completed')\n    GROUP BY 1\n)\nSELECT\n    p.week_start,\n    p.paid_gmv,\n    COALESCE(r.refund_amount, 0) AS refund_amount,\n    CASE\n        WHEN p.paid_gmv = 0 THEN 0\n        ELSE ROUND(COALESCE(r.refund_amount, 0) / p.paid_gmv, 4)\n    END AS refund_rate\nFROM paid_orders AS p\nLEFT JOIN refund_orders AS r ON r.week_start = p.week_start\nORDER BY p.week_start DESC\nLIMIT 8\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "refund_rate": 0.0219
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "refund_rate": 0.0129
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "refund_rate": 0.0231
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "refund_rate": 0.0244
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "refund_rate": 0.011
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "refund_rate": 0.0028
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "refund_rate": 0.0247
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "refund_rate": 0.0039
+          }
+        ],
+        "actual_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "refund_rate": 0.0219
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "refund_rate": 0.0129
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "refund_rate": 0.0231
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "refund_rate": 0.0244
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "refund_rate": 0.011
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "refund_rate": 0.0028
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "refund_rate": 0.0247
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "refund_rate": 0.0039
+          }
+        ]
+      },
+      {
+        "id": "dev_aov_trend_cn",
+        "question": "最近8周客单价趋势如何",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2030,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders"
+        ],
+        "actual_chart_type": "line",
+        "actual_sql": "\nSELECT\n    date_trunc('week', COALESCE(paid_at, created_at)) AS week_start,\n    ROUND(AVG(COALESCE(paid_amount, total_amount)), 2) AS avg_order_value,\n    COUNT(*) AS paid_orders\nFROM biz.orders\nWHERE order_status IN ('paid', 'shipped', 'completed')\nGROUP BY 1\nORDER BY 1 DESC\nLIMIT 8\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "avg_order_value": 8183.31
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "avg_order_value": 8011.61
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "avg_order_value": 8537.26
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "avg_order_value": 8144.98
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "avg_order_value": 7863.49
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "avg_order_value": 8879.59
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "avg_order_value": 8449.87
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "avg_order_value": 8963.24
+          }
+        ],
+        "actual_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "avg_order_value": 8183.31
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "avg_order_value": 8011.61
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "avg_order_value": 8537.26
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "avg_order_value": 8144.98
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "avg_order_value": 7863.49
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "avg_order_value": 8879.59
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "avg_order_value": 8449.87
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "avg_order_value": 8963.24
+          }
+        ]
+      },
+      {
+        "id": "dev_aov_trend_en",
+        "question": "Weekly average order value for the recent 8 weeks",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 1891,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders"
+        ],
+        "actual_chart_type": "line",
+        "actual_sql": "\nSELECT\n    date_trunc('week', COALESCE(paid_at, created_at)) AS week_start,\n    ROUND(AVG(COALESCE(paid_amount, total_amount)), 2) AS avg_order_value,\n    COUNT(*) AS paid_orders\nFROM biz.orders\nWHERE order_status IN ('paid', 'shipped', 'completed')\nGROUP BY 1\nORDER BY 1 DESC\nLIMIT 8\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "avg_order_value": 8183.31
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "avg_order_value": 8011.61
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "avg_order_value": 8537.26
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "avg_order_value": 8144.98
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "avg_order_value": 7863.49
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "avg_order_value": 8879.59
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "avg_order_value": 8449.87
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "avg_order_value": 8963.24
+          }
+        ],
+        "actual_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "avg_order_value": 8183.31
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "avg_order_value": 8011.61
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "avg_order_value": 8537.26
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "avg_order_value": 8144.98
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "avg_order_value": 7863.49
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "avg_order_value": 8879.59
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "avg_order_value": 8449.87
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "avg_order_value": 8963.24
+          }
+        ]
+      },
+      {
+        "id": "dev_channel_gmv_cn",
+        "question": "按渠道看GMV和客单价",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2000,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders",
+          "users"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nSELECT\n    u.channel,\n    COUNT(DISTINCT o.order_id) AS order_count,\n    ROUND(SUM(COALESCE(o.paid_amount, 0)), 2) AS gmv,\n    ROUND(AVG(COALESCE(o.paid_amount, 0)), 2) AS avg_order_value\nFROM biz.orders AS o\nJOIN biz.users AS u ON u.user_id = o.user_id\nWHERE o.order_status IN ('paid', 'shipped', 'completed')\nGROUP BY u.channel\nORDER BY gmv DESC\nLIMIT 10\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "channel": "paid_ad",
+            "order_count": 1136,
+            "gmv": 9498004.29,
+            "avg_order_value": 8360.92
+          },
+          {
+            "channel": "referral",
+            "order_count": 1018,
+            "gmv": 8847417.43,
+            "avg_order_value": 8690.98
+          },
+          {
+            "channel": "organic",
+            "order_count": 888,
+            "gmv": 7406449.56,
+            "avg_order_value": 8340.6
+          }
+        ],
+        "actual_rows": [
+          {
+            "channel": "paid_ad",
+            "order_count": 1136,
+            "gmv": 9498004.29,
+            "avg_order_value": 8360.92
+          },
+          {
+            "channel": "referral",
+            "order_count": 1018,
+            "gmv": 8847417.43,
+            "avg_order_value": 8690.98
+          },
+          {
+            "channel": "organic",
+            "order_count": 888,
+            "gmv": 7406449.56,
+            "avg_order_value": 8340.6
+          }
+        ]
+      },
+      {
+        "id": "dev_channel_gmv_en",
+        "question": "Compare GMV and average order value by user channel",
+        "passed": false,
+        "status_ok": true,
+        "tables_ok": false,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 1985,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nSELECT\n    u.channel,\n    COUNT(DISTINCT o.order_id) AS order_count,\n    ROUND(SUM(COALESCE(o.paid_amount, 0)), 2) AS gmv,\n    ROUND(AVG(COALESCE(o.paid_amount, 0)), 2) AS avg_order_value\nFROM biz.orders AS o\nJOIN biz.users AS u ON u.user_id = o.user_id\nWHERE o.order_status IN ('paid', 'shipped', 'completed')\nGROUP BY u.channel\nORDER BY gmv DESC\nLIMIT 10\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "channel": "paid_ad",
+            "order_count": 1136,
+            "gmv": 9498004.29,
+            "avg_order_value": 8360.92
+          },
+          {
+            "channel": "referral",
+            "order_count": 1018,
+            "gmv": 8847417.43,
+            "avg_order_value": 8690.98
+          },
+          {
+            "channel": "organic",
+            "order_count": 888,
+            "gmv": 7406449.56,
+            "avg_order_value": 8340.6
+          }
+        ],
+        "actual_rows": [
+          {
+            "channel": "paid_ad",
+            "order_count": 1136,
+            "gmv": 9498004.29,
+            "avg_order_value": 8360.92
+          },
+          {
+            "channel": "referral",
+            "order_count": 1018,
+            "gmv": 8847417.43,
+            "avg_order_value": 8690.98
+          },
+          {
+            "channel": "organic",
+            "order_count": 888,
+            "gmv": 7406449.56,
+            "avg_order_value": 8340.6
+          }
+        ]
+      },
+      {
+        "id": "dev_category_sales_cn",
+        "question": "哪些品类销售额最高",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2155,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders",
+          "order_items",
+          "products",
+          "categories"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nSELECT\n    c.name AS category_name,\n    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS sales_amount,\n    SUM(oi.quantity) AS units_sold\nFROM biz.order_items AS oi\nJOIN biz.products AS p ON p.product_id = oi.product_id\nJOIN biz.categories AS c ON c.category_id = p.category_id\nJOIN biz.orders AS o ON o.order_id = oi.order_id\nWHERE o.order_status IN ('paid', 'shipped', 'completed')\nGROUP BY c.name\nORDER BY sales_amount DESC\nLIMIT 10\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "category_name": "Fragrance",
+            "sales_amount": 3777452.87,
+            "units_sold": 2108
+          },
+          {
+            "category_name": "Fitness",
+            "sales_amount": 3707416.09,
+            "units_sold": 1987
+          },
+          {
+            "category_name": "Furniture",
+            "sales_amount": 3153399.43,
+            "units_sold": 1486
+          },
+          {
+            "category_name": "Running",
+            "sales_amount": 2918753.84,
+            "units_sold": 1360
+          },
+          {
+            "category_name": "Outdoor",
+            "sales_amount": 2879366.31,
+            "units_sold": 1635
+          },
+          {
+            "category_name": "Phones",
+            "sales_amount": 2257099.24,
+            "units_sold": 1046
+          },
+          {
+            "category_name": "Kitchen",
+            "sales_amount": 2236860.79,
+            "units_sold": 1300
+          },
+          {
+            "category_name": "Cleaning",
+            "sales_amount": 1920681.94,
+            "units_sold": 855
+          },
+          {
+            "category_name": "Laptops",
+            "sales_amount": 1740054.86,
+            "units_sold": 1177
+          },
+          {
+            "category_name": "Makeup",
+            "sales_amount": 1256896.42,
+            "units_sold": 870
+          }
+        ],
+        "actual_rows": [
+          {
+            "category_name": "Fragrance",
+            "sales_amount": 3777452.87,
+            "units_sold": 2108
+          },
+          {
+            "category_name": "Fitness",
+            "sales_amount": 3707416.09,
+            "units_sold": 1987
+          },
+          {
+            "category_name": "Furniture",
+            "sales_amount": 3153399.43,
+            "units_sold": 1486
+          },
+          {
+            "category_name": "Running",
+            "sales_amount": 2918753.84,
+            "units_sold": 1360
+          },
+          {
+            "category_name": "Outdoor",
+            "sales_amount": 2879366.31,
+            "units_sold": 1635
+          },
+          {
+            "category_name": "Phones",
+            "sales_amount": 2257099.24,
+            "units_sold": 1046
+          },
+          {
+            "category_name": "Kitchen",
+            "sales_amount": 2236860.79,
+            "units_sold": 1300
+          },
+          {
+            "category_name": "Cleaning",
+            "sales_amount": 1920681.94,
+            "units_sold": 855
+          },
+          {
+            "category_name": "Laptops",
+            "sales_amount": 1740054.86,
+            "units_sold": 1177
+          },
+          {
+            "category_name": "Makeup",
+            "sales_amount": 1256896.42,
+            "units_sold": 870
+          }
+        ]
+      },
+      {
+        "id": "dev_category_sales_en",
+        "question": "Top categories by sales amount",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 1968,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders",
+          "order_items",
+          "products",
+          "categories"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nSELECT\n    c.name AS category_name,\n    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS sales_amount,\n    SUM(oi.quantity) AS units_sold\nFROM biz.order_items AS oi\nJOIN biz.products AS p ON p.product_id = oi.product_id\nJOIN biz.categories AS c ON c.category_id = p.category_id\nJOIN biz.orders AS o ON o.order_id = oi.order_id\nWHERE o.order_status IN ('paid', 'shipped', 'completed')\nGROUP BY c.name\nORDER BY sales_amount DESC\nLIMIT 10\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "category_name": "Fragrance",
+            "sales_amount": 3777452.87,
+            "units_sold": 2108
+          },
+          {
+            "category_name": "Fitness",
+            "sales_amount": 3707416.09,
+            "units_sold": 1987
+          },
+          {
+            "category_name": "Furniture",
+            "sales_amount": 3153399.43,
+            "units_sold": 1486
+          },
+          {
+            "category_name": "Running",
+            "sales_amount": 2918753.84,
+            "units_sold": 1360
+          },
+          {
+            "category_name": "Outdoor",
+            "sales_amount": 2879366.31,
+            "units_sold": 1635
+          },
+          {
+            "category_name": "Phones",
+            "sales_amount": 2257099.24,
+            "units_sold": 1046
+          },
+          {
+            "category_name": "Kitchen",
+            "sales_amount": 2236860.79,
+            "units_sold": 1300
+          },
+          {
+            "category_name": "Cleaning",
+            "sales_amount": 1920681.94,
+            "units_sold": 855
+          },
+          {
+            "category_name": "Laptops",
+            "sales_amount": 1740054.86,
+            "units_sold": 1177
+          },
+          {
+            "category_name": "Makeup",
+            "sales_amount": 1256896.42,
+            "units_sold": 870
+          }
+        ],
+        "actual_rows": [
+          {
+            "category_name": "Fragrance",
+            "sales_amount": 3777452.87,
+            "units_sold": 2108
+          },
+          {
+            "category_name": "Fitness",
+            "sales_amount": 3707416.09,
+            "units_sold": 1987
+          },
+          {
+            "category_name": "Furniture",
+            "sales_amount": 3153399.43,
+            "units_sold": 1486
+          },
+          {
+            "category_name": "Running",
+            "sales_amount": 2918753.84,
+            "units_sold": 1360
+          },
+          {
+            "category_name": "Outdoor",
+            "sales_amount": 2879366.31,
+            "units_sold": 1635
+          },
+          {
+            "category_name": "Phones",
+            "sales_amount": 2257099.24,
+            "units_sold": 1046
+          },
+          {
+            "category_name": "Kitchen",
+            "sales_amount": 2236860.79,
+            "units_sold": 1300
+          },
+          {
+            "category_name": "Cleaning",
+            "sales_amount": 1920681.94,
+            "units_sold": 855
+          },
+          {
+            "category_name": "Laptops",
+            "sales_amount": 1740054.86,
+            "units_sold": 1177
+          },
+          {
+            "category_name": "Makeup",
+            "sales_amount": 1256896.42,
+            "units_sold": 870
+          }
+        ]
+      },
+      {
+        "id": "dev_campaign_gmv_cn",
+        "question": "哪些营销活动带来的GMV最高",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2000,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders",
+          "order_campaigns",
+          "campaigns"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nSELECT\n    c.name AS campaign_name,\n    c.type AS campaign_type,\n    COUNT(DISTINCT oc.order_id) AS order_count,\n    ROUND(SUM(COALESCE(o.paid_amount, 0)), 2) AS gmv\nFROM biz.order_campaigns AS oc\nJOIN biz.campaigns AS c ON c.campaign_id = oc.campaign_id\nJOIN biz.orders AS o ON o.order_id = oc.order_id\nWHERE o.order_status IN ('paid', 'shipped', 'completed')\nGROUP BY c.name, c.type\nORDER BY gmv DESC\nLIMIT 10\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "campaign_name": "Campaign-3",
+            "campaign_type": "discount",
+            "order_count": 115,
+            "gmv": 1051355.59
+          },
+          {
+            "campaign_name": "Campaign-6",
+            "campaign_type": "discount",
+            "order_count": 114,
+            "gmv": 983382.79
+          },
+          {
+            "campaign_name": "Campaign-4",
+            "campaign_type": "coupon",
+            "order_count": 112,
+            "gmv": 940525.72
+          },
+          {
+            "campaign_name": "Campaign-8",
+            "campaign_type": "discount",
+            "order_count": 105,
+            "gmv": 895035.49
+          },
+          {
+            "campaign_name": "Campaign-1",
+            "campaign_type": "coupon",
+            "order_count": 105,
+            "gmv": 864912.08
+          },
+          {
+            "campaign_name": "Campaign-5",
+            "campaign_type": "flash_sale",
+            "order_count": 100,
+            "gmv": 857712.04
+          },
+          {
+            "campaign_name": "Campaign-7",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 831850.48
+          },
+          {
+            "campaign_name": "Campaign-2",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 823113.07
+          }
+        ],
+        "actual_rows": [
+          {
+            "campaign_name": "Campaign-3",
+            "campaign_type": "discount",
+            "order_count": 115,
+            "gmv": 1051355.59
+          },
+          {
+            "campaign_name": "Campaign-6",
+            "campaign_type": "discount",
+            "order_count": 114,
+            "gmv": 983382.79
+          },
+          {
+            "campaign_name": "Campaign-4",
+            "campaign_type": "coupon",
+            "order_count": 112,
+            "gmv": 940525.72
+          },
+          {
+            "campaign_name": "Campaign-8",
+            "campaign_type": "discount",
+            "order_count": 105,
+            "gmv": 895035.49
+          },
+          {
+            "campaign_name": "Campaign-1",
+            "campaign_type": "coupon",
+            "order_count": 105,
+            "gmv": 864912.08
+          },
+          {
+            "campaign_name": "Campaign-5",
+            "campaign_type": "flash_sale",
+            "order_count": 100,
+            "gmv": 857712.04
+          },
+          {
+            "campaign_name": "Campaign-7",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 831850.48
+          },
+          {
+            "campaign_name": "Campaign-2",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 823113.07
+          }
+        ]
+      },
+      {
+        "id": "dev_campaign_gmv_en",
+        "question": "Show GMV by campaign",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 1937,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders",
+          "order_campaigns",
+          "campaigns"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nSELECT\n    c.name AS campaign_name,\n    c.type AS campaign_type,\n    COUNT(DISTINCT oc.order_id) AS order_count,\n    ROUND(SUM(COALESCE(o.paid_amount, 0)), 2) AS gmv\nFROM biz.order_campaigns AS oc\nJOIN biz.campaigns AS c ON c.campaign_id = oc.campaign_id\nJOIN biz.orders AS o ON o.order_id = oc.order_id\nWHERE o.order_status IN ('paid', 'shipped', 'completed')\nGROUP BY c.name, c.type\nORDER BY gmv DESC\nLIMIT 10\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "campaign_name": "Campaign-3",
+            "campaign_type": "discount",
+            "order_count": 115,
+            "gmv": 1051355.59
+          },
+          {
+            "campaign_name": "Campaign-6",
+            "campaign_type": "discount",
+            "order_count": 114,
+            "gmv": 983382.79
+          },
+          {
+            "campaign_name": "Campaign-4",
+            "campaign_type": "coupon",
+            "order_count": 112,
+            "gmv": 940525.72
+          },
+          {
+            "campaign_name": "Campaign-8",
+            "campaign_type": "discount",
+            "order_count": 105,
+            "gmv": 895035.49
+          },
+          {
+            "campaign_name": "Campaign-1",
+            "campaign_type": "coupon",
+            "order_count": 105,
+            "gmv": 864912.08
+          },
+          {
+            "campaign_name": "Campaign-5",
+            "campaign_type": "flash_sale",
+            "order_count": 100,
+            "gmv": 857712.04
+          },
+          {
+            "campaign_name": "Campaign-7",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 831850.48
+          },
+          {
+            "campaign_name": "Campaign-2",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 823113.07
+          }
+        ],
+        "actual_rows": [
+          {
+            "campaign_name": "Campaign-3",
+            "campaign_type": "discount",
+            "order_count": 115,
+            "gmv": 1051355.59
+          },
+          {
+            "campaign_name": "Campaign-6",
+            "campaign_type": "discount",
+            "order_count": 114,
+            "gmv": 983382.79
+          },
+          {
+            "campaign_name": "Campaign-4",
+            "campaign_type": "coupon",
+            "order_count": 112,
+            "gmv": 940525.72
+          },
+          {
+            "campaign_name": "Campaign-8",
+            "campaign_type": "discount",
+            "order_count": 105,
+            "gmv": 895035.49
+          },
+          {
+            "campaign_name": "Campaign-1",
+            "campaign_type": "coupon",
+            "order_count": 105,
+            "gmv": 864912.08
+          },
+          {
+            "campaign_name": "Campaign-5",
+            "campaign_type": "flash_sale",
+            "order_count": 100,
+            "gmv": 857712.04
+          },
+          {
+            "campaign_name": "Campaign-7",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 831850.48
+          },
+          {
+            "campaign_name": "Campaign-2",
+            "campaign_type": "discount",
+            "order_count": 100,
+            "gmv": 823113.07
+          }
+        ]
+      },
+      {
+        "id": "dev_repurchase_rate_cn",
+        "question": "当前复购率是多少",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2015,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders",
+          "users"
+        ],
+        "actual_chart_type": "bar",
+        "actual_sql": "\nWITH user_order_counts AS (\n    SELECT\n        user_id,\n        COUNT(*) AS order_count\n    FROM biz.orders\n    WHERE order_status IN ('paid', 'shipped', 'completed')\n    GROUP BY user_id\n)\nSELECT\n    COUNT(*) AS total_order_users,\n    COUNT(*) FILTER (WHERE order_count >= 2) AS repeat_buyers,\n    ROUND(\n        COUNT(*) FILTER (WHERE order_count >= 2)::numeric\n        / NULLIF(COUNT(*), 0),\n        4\n    ) AS repurchase_rate\nFROM user_order_counts\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "total_order_users": 785,
+            "repeat_buyers": 718,
+            "repurchase_rate": 0.9146
+          }
+        ],
+        "actual_rows": [
+          {
+            "total_order_users": 785,
+            "repeat_buyers": 718,
+            "repurchase_rate": 0.9146
+          }
+        ]
+      },
+      {
+        "id": "dev_weekly_orders_gmv_cn",
+        "question": "最近8周订单量和GMV走势",
+        "passed": true,
+        "status_ok": true,
+        "tables_ok": true,
+        "chart_ok": true,
+        "result_ok": true,
+        "duration_ms": 2171,
+        "llm_tokens": 0,
+        "actual_status": "success",
+        "actual_tables": [
+          "orders"
+        ],
+        "actual_chart_type": "line",
+        "actual_sql": "\nSELECT\n    date_trunc('week', COALESCE(paid_at, created_at)) AS week_start,\n    COUNT(*) AS order_count,\n    ROUND(SUM(COALESCE(paid_amount, 0)), 2) AS gmv,\n    ROUND(AVG(COALESCE(paid_amount, 0)), 2) AS avg_order_value\nFROM biz.orders\nWHERE order_status IN ('paid', 'shipped', 'completed')\nGROUP BY 1\nORDER BY 1 DESC\nLIMIT 8\n",
+        "error": null,
+        "expected_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "order_count": 67,
+            "gmv": 548281.49
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "order_count": 131,
+            "gmv": 1049520.66
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "order_count": 107,
+            "gmv": 913486.62
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "order_count": 121,
+            "gmv": 985542.15
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "order_count": 126,
+            "gmv": 990799.94
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "order_count": 117,
+            "gmv": 1038912.39
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "order_count": 109,
+            "gmv": 921035.61
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "order_count": 128,
+            "gmv": 1147294.27
+          }
+        ],
+        "actual_rows": [
+          {
+            "week_start": "2026-04-13T00:00:00+00:00",
+            "order_count": 67,
+            "gmv": 548281.49
+          },
+          {
+            "week_start": "2026-04-06T00:00:00+00:00",
+            "order_count": 131,
+            "gmv": 1049520.66
+          },
+          {
+            "week_start": "2026-03-30T00:00:00+00:00",
+            "order_count": 107,
+            "gmv": 913486.62
+          },
+          {
+            "week_start": "2026-03-23T00:00:00+00:00",
+            "order_count": 121,
+            "gmv": 985542.15
+          },
+          {
+            "week_start": "2026-03-16T00:00:00+00:00",
+            "order_count": 126,
+            "gmv": 990799.94
+          },
+          {
+            "week_start": "2026-03-09T00:00:00+00:00",
+            "order_count": 117,
+            "gmv": 1038912.39
+          },
+          {
+            "week_start": "2026-03-02T00:00:00+00:00",
+            "order_count": 109,
+            "gmv": 921035.61
+          },
+          {
+            "week_start": "2026-02-23T00:00:00+00:00",
+            "order_count": 128,
+            "gmv": 1147294.27
+          }
+        ]
+      }
+    ]
+  }
+}

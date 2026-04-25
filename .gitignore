@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+CLAUDE.md
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local dependency bundles used during development
+.claude/
+.runtime_deps/
+.smoke_deps/
+
+# Frontend local artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+
+# Generated evaluation artifact
+backend/eval/all_results_current.json
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
